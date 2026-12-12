@@ -1,18 +1,27 @@
-# MRG WhatsApp Invitation Sender
+# MRG — Online WhatsApp Invitation Manager
 
-Windows 11 local-first tool for Excel/CSV guest import, personalised invitations, PDF attachments, opt-in tracking, send queue and CSV reports.
+MRG is being developed as a browser-based web application. Users will open a secure website on a phone or computer; no Python, command prompt, desktop installation or local software setup is required for end users.
 
-## Run locally
-Install Python 3.11+. In Command Prompt:
+## Planned workflow
+1. Sign in to the online MRG workspace.
+2. Import guest list from Excel/CSV or add guests manually.
+3. Upload the invitation PDF.
+4. Edit and preview the personalised message.
+5. Review recipient consent and the send list.
+6. Queue approved WhatsApp messages and monitor delivery status.
+7. Export the final report.
 
-```bat
-py -m venv .venv
-.venv\\Scripts\\activate
-pip install -r requirements.txt
-copy .env.example .env
-py app.py
-```
-Open http://127.0.0.1:5000. Default mode is preview-only.
+## Architecture
+- Browser frontend
+- Secure hosted backend
+- Persistent database and private PDF storage
+- Official WhatsApp Business Platform integration
+- Background sending queue and delivery status webhook
 
-## Official WhatsApp sending
-Requires a WhatsApp Business Platform account, an approved template with a document header, documented recipient opt-in, and local `.env` values for WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TEMPLATE_NAME and WHATSAPP_ENABLED=true. Never commit credentials, recipient lists, PDFs or database files. Queue pacing is not a way to bypass limits; sending pauses on throttling/provider quality errors.
+GitHub Pages alone cannot run the secure backend or WhatsApp sender. A hosted backend and persistent storage are required. Hosting and WhatsApp provider charges must be checked before production; the project will target a ₹0 prototype where practical.
+
+## WhatsApp compliance
+Send only to recipients with recorded opt-in, use approved templates where required, and follow Meta's current policy, quality and throughput limits. Random delays do not guarantee an account will avoid restrictions. Pause sending on provider throttling or quality warnings.
+
+## Privacy
+Never commit access tokens, guest contact lists, invitation PDFs, database files or private exports to GitHub. Secrets and customer data must stay in protected server-side storage.
