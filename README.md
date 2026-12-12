@@ -1,27 +1,26 @@
-# MRG — Online WhatsApp Invitation Manager
+# MRG — Invitation Studio
 
-MRG is being developed as a browser-based web application. Users will open a secure website on a phone or computer; no Python, command prompt, desktop installation or local software setup is required for end users.
+A browser-first invitation workspace. No login, Python installation, command prompt or desktop application is required to use the frontend prototype.
 
-## Planned workflow
-1. Sign in to the online MRG workspace.
-2. Import guest list from Excel/CSV or add guests manually.
-3. Upload the invitation PDF.
-4. Edit and preview the personalised message.
-5. Review recipient consent and the send list.
-6. Queue approved WhatsApp messages and monitor delivery status.
-7. Export the final report.
+## Publish the website
+The static website files are in the repository root: index.html, styles.css and app.js. Enable GitHub Pages for the main branch and root folder in repository Settings → Pages to publish it.
 
-## Architecture
-- Browser frontend
-- Secure hosted backend
-- Persistent database and private PDF storage
-- Official WhatsApp Business Platform integration
-- Background sending queue and delivery status webhook
+## Prototype features
+- Responsive mobile and desktop interface
+- Import guest lists from Excel (.xlsx/.xls) or CSV
+- Add and remove guests manually
+- Record recipient opt-in (off by default for imported contacts)
+- Upload and locally preview a PDF invitation
+- Personalised message template with {{NAME}} and {{INVITATION_TYPE}}
+- Preview and export guest list as CSV
 
-GitHub Pages alone cannot run the secure backend or WhatsApp sender. A hosted backend and persistent storage are required. Hosting and WhatsApp provider charges must be checked before production; the project will target a ₹0 prototype where practical.
+## WhatsApp sending is not connected yet
+This frontend is a preparation/preview prototype. It does not send WhatsApp messages, and the Send button is intentionally disabled. Real sending requires a deployed secure backend, private file storage, a persistent database, Official WhatsApp Business Platform credentials and approved message templates as applicable. Never put WhatsApp access tokens in browser JavaScript or GitHub.
+
+GitHub Pages hosts the static frontend only; it cannot run the existing Flask backend or a background sending queue. Before production, add server-side abuse protection, verified webhooks, consent records, queue controls, provider status handling and data retention controls. The no-login user experience can remain, but a public sender needs abuse prevention and isolated guest data.
 
 ## WhatsApp compliance
 Send only to recipients with recorded opt-in, use approved templates where required, and follow Meta's current policy, quality and throughput limits. Random delays do not guarantee an account will avoid restrictions. Pause sending on provider throttling or quality warnings.
 
 ## Privacy
-Never commit access tokens, guest contact lists, invitation PDFs, database files or private exports to GitHub. Secrets and customer data must stay in protected server-side storage.
+This static prototype keeps the guest list in page memory only; it is not saved to a cloud database. The selected PDF is previewed locally in the browser. Do not commit guest lists, invitation PDFs, database files, exports or credentials to this repository.
