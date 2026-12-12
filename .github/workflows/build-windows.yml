@@ -1,0 +1,55 @@
+name: Build MRG Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "launch_mrg.py"
+      - "templates/**"
+      - "static/**"
+      - "requirements*.txt"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-build.txt
+      - name: Build standalone Windows executable
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name MRG-Invitation-Manager --add-data "templates;templates" --add-data "static;static" launch_mrg.py
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item dist/MRG-Invitation-Manager.exe package/
+          @'
+          MRG Invitation Manager
+          
+          Double-click MRG-Invitation-Manager.exe to launch the app in your browser.
+          Your guest database and uploaded PDFs are stored locally in %LOCALAPPDATA%\\MRG.
+          
+          WhatsApp sending remains preview-only until an administrator configures the Official WhatsApp Cloud API and approved template.
+          '@ | Set-Content package/READ-ME-FIRST.txt
+          Compress-Archive -Path package/* -DestinationPath MRG-Windows-App.zip
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRG-Windows-App
+          path: MRG-Windows-App.zip
+          retention-days: 30

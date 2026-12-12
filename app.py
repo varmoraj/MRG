@@ -1,5 +1,5 @@
 from __future__ import annotations
-import csv, io, os, random, sqlite3, threading, uuid
+import csv, io, os, random, sqlite3, threading, uuid, sys, webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -9,9 +9,13 @@ from openpyxl import load_workbook
 from werkzeug.utils import secure_filename
 
 load_dotenv()
-DB=Path(os.getenv("DATABASE_PATH","instance/mrg.sqlite3")); UPLOADS=Path(os.getenv("UPLOAD_DIR","uploads"))
+APP_DATA=Path(os.getenv("LOCALAPPDATA",str(Path.home()))) / "MRG"
+DB=Path(os.getenv("DATABASE_PATH",str(APP_DATA/"mrg.sqlite3")))
+UPLOADS=Path(os.getenv("UPLOAD_DIR",str(APP_DATA/"uploads")))
+RESOURCE_DIR=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 DB.parent.mkdir(parents=True,exist_ok=True); UPLOADS.mkdir(parents=True,exist_ok=True)
-app=Flask(__name__); app.secret_key=os.getenv("APP_SECRET_KEY","local-secret-change-me")
+app=Flask(__name__,template_folder=str(RESOURCE_DIR/"templates"),static_folder=str(RESOURCE_DIR/"static"))
+app.secret_key=os.getenv("APP_SECRET_KEY","local-secret-change-me")
 app.config["MAX_CONTENT_LENGTH"]=15*1024*1024
 stop=threading.Event(); lock=threading.Lock(); started=False
 
@@ -157,4 +161,9 @@ def export_csv():
 @app.get("/health")
 def health():return jsonify({"ok":True,"mode":"live" if live() else "preview_only"})
 if __name__=="__main__":
- init_db();start_worker();app.run(host=os.getenv("APP_HOST","127.0.0.1"),port=int(os.getenv("APP_PORT","5000")),debug=False)
+ init_db()
+ start_worker()
+ host="127.0.0.1"
+ port=int(os.getenv("APP_PORT","5000"))
+ threading.Timer(1.2,lambda:webbrowser.open(f"http://{host}:{port}")).start()
+ app.run(host=host,port=port,debug=False,use_reloader=False)
