@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll('input[type="file"]').forEach(input=>input.addEventListener("change",()=>{const f=input.files&&input.files[0];if(f&&input.name==="pdf"&&f.type!=="application/pdf"){alert("Please select a PDF file.");input.value="";}}));});
